@@ -32,11 +32,15 @@ func main() {
 
 	if len(scannerErrs) > 0 {
 		for _, err := range scannerErrs {
-			fmt.Println(err.Error())
+			fmt.Fprintln(os.Stderr, err.Error())
 		}
 	}
 
 	for _, token := range tokens {
 		fmt.Println(token.ToString())
+	}
+	if len(scannerErrs) > 0 {
+		// 65 is the code for incorrect input / invalid data so if we see any scanner errors, it breaks the syntax of Lox
+		os.Exit(65)
 	}
 }

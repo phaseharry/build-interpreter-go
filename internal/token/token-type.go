@@ -7,6 +7,9 @@ const (
 
 	LeftParen  // (
 	RightParen // )
+
+	LeftBrace   // {
+	RightBrance // }
 )
 
 var tokens = map[TokenType]string{
@@ -14,4 +17,7 @@ var tokens = map[TokenType]string{
 
 	LeftParen:  "LEFT_PAREN",
 	RightParen: "RIGHT_PAREN",
+
+	LeftBrace:   "LEFT_BRACE",
+	RightBrance: "RIGHT_BRACE",
 }

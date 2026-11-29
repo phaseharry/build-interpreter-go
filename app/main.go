@@ -28,7 +28,13 @@ func main() {
 	}
 
 	scanner := scanner.NewScanner(string(fileContents))
-	tokens := scanner.Scan()
+	tokens, scannerErrs := scanner.Scan()
+
+	if len(scannerErrs) > 0 {
+		for _, err := range scannerErrs {
+			fmt.Println(err.Error())
+		}
+	}
 
 	for _, token := range tokens {
 		fmt.Println(token.ToString())

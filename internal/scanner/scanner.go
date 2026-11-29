@@ -27,7 +27,7 @@ func NewScanner(source string) *Scanner {
 
 }
 
-func (s *Scanner) Scan() []token.Token {
+func (s *Scanner) Scan() ([]token.Token, []ScannerError) {
 	for !s.isAtEnd() {
 		// every iteration of this loop is the start of a new token so update s.start to current pointer and start a scan of a new token
 		s.start = s.current
@@ -35,7 +35,7 @@ func (s *Scanner) Scan() []token.Token {
 	}
 	// always append the EOF token at the end of a file scan
 	s.tokens = append(s.tokens, *token.NewToken(token.EOF, "", nil, s.line))
-	return s.tokens
+	return s.tokens, s.errs
 }
 
 func (s *Scanner) scanToken() {
@@ -46,6 +46,10 @@ func (s *Scanner) scanToken() {
 		s.addToken(token.LeftParen, nil)
 	case ')':
 		s.addToken(token.RightParen, nil)
+	case '{':
+		s.addToken(token.LeftBrace, nil)
+	case '}':
+		s.addToken(token.RightBrance, nil)
 	default:
 		s.errs = append(s.errs, ScannerError{
 			line:    s.line,

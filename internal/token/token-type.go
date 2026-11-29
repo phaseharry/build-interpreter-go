@@ -10,6 +10,13 @@ const (
 
 	LeftBrace   // {
 	RightBrance // }
+
+	Comma     // ,
+	Dot       // .
+	Minus     // -
+	Plus      // +
+	SemiColon // ;
+	Star      // *
 )
 
 var tokens = map[TokenType]string{
@@ -20,4 +27,11 @@ var tokens = map[TokenType]string{
 
 	LeftBrace:   "LEFT_BRACE",
 	RightBrance: "RIGHT_BRACE",
+
+	Comma:     "COMMA",
+	Dot:       "DOT",
+	Minus:     "MINUS",
+	Plus:      "PLUS",
+	SemiColon: "SEMI_COLON",
+	Star:      "STAR",
 }

@@ -50,6 +50,18 @@ func (s *Scanner) scanToken() {
 		s.addToken(token.LeftBrace, nil)
 	case '}':
 		s.addToken(token.RightBrance, nil)
+	case ',':
+		s.addToken(token.Comma, nil)
+	case '.':
+		s.addToken(token.Dot, nil)
+	case '-':
+		s.addToken(token.Minus, nil)
+	case '+':
+		s.addToken(token.Plus, nil)
+	case ';':
+		s.addToken(token.SemiColon, nil)
+	case '*':
+		s.addToken(token.Star, nil)
 	default:
 		s.errs = append(s.errs, ScannerError{
 			line:    s.line,

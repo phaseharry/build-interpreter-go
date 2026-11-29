@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"os"
+
+	scanner "github.com/codecrafters-io/interpreter-starter-go/internal/scanner"
 )
 
 func main() {
@@ -25,9 +27,10 @@ func main() {
 		os.Exit(1)
 	}
 
-	if len(fileContents) > 0 {
-		panic("Scanner not implemented")
-	} else {
-		fmt.Println("EOF  null") // Placeholder, replace this line when implementing the scanner
+	scanner := scanner.NewScanner(string(fileContents))
+	tokens := scanner.Scan()
+
+	for _, token := range tokens {
+		fmt.Println(token.ToString())
 	}
 }

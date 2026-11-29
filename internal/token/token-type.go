@@ -1,0 +1,17 @@
+package token
+
+type TokenType int
+
+const (
+	EOF TokenType = iota
+
+	LeftParen  // (
+	RightParen // )
+)
+
+var tokens = map[TokenType]string{
+	EOF: "EOF",
+
+	LeftParen:  "LEFT_PAREN",
+	RightParen: "RIGHT_PAREN",
+}

@@ -20,6 +20,12 @@ func NewToken(tokenType TokenType, lexeme string, literal any, line int) *Token 
 
 func (t *Token) ToString() string {
 	tokenType, _ := tokens[t.tokenType]
-	return fmt.Sprintf("%s %s %v", tokenType, t.lexeme, t.literal)
+	// converting literal to a string for printing purposes so nil can be remapped as null to pass expected tests
+	literal := "null"
+	if t.literal != nil {
+		literal = fmt.Sprint(t.literal)
+	}
+
+	return fmt.Sprintf("%s %s %s", tokenType, t.lexeme, literal)
 
 }

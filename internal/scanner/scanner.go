@@ -65,8 +65,7 @@ func (s *Scanner) scanToken() {
 	default:
 		s.errs = append(s.errs, ScannerError{
 			line:    s.line,
-			column:  s.current, // using 1-based index so s.current will point to current column
-			message: fmt.Sprintf("Unexpected character %c", char),
+			message: fmt.Sprintf("Unexpected character: %c", char),
 		})
 	}
 

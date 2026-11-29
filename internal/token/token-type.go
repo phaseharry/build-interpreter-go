@@ -32,6 +32,6 @@ var tokens = map[TokenType]string{
 	Dot:       "DOT",
 	Minus:     "MINUS",
 	Plus:      "PLUS",
-	SemiColon: "SEMI_COLON",
+	SemiColon: "SEMICOLON",
 	Star:      "STAR",
 }

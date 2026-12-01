@@ -63,6 +63,8 @@ func (s *Scanner) scanToken() {
 	case '*':
 		s.addToken(token.Star, nil)
 	case '=':
+		// checks if next character is = so it is ==
+		// otherwise it's the = (assignment operator), same for the below
 		if s.match('=') {
 			s.addToken(token.EqualEqual, nil)
 		} else {
@@ -82,9 +84,9 @@ func (s *Scanner) scanToken() {
 		}
 	case '>':
 		if s.match('=') {
-			s.addToken(token.GreaterThan, nil)
-		} else {
 			s.addToken(token.GreaterEqual, nil)
+		} else {
+			s.addToken(token.GreaterThan, nil)
 		}
 	default:
 		s.errs = append(s.errs, ScannerError{

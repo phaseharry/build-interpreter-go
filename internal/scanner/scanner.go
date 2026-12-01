@@ -66,7 +66,7 @@ func (s *Scanner) scanToken() {
 		if s.match('=') {
 			s.addToken(token.EqualEqual, nil)
 		} else {
-			s.addToken(token.Assignment, nil)
+			s.addToken(token.Equal, nil)
 		}
 	case '!':
 		if s.match('=') {

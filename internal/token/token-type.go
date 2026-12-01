@@ -21,7 +21,7 @@ const (
 
 	// ambigous character lexemes. depends on the direct character after it to determine what token it is actually referring to
 	Bang         // !
-	Assignment   // =
+	Equal        // =
 	LessThan     // <
 	GreaterThan  // >
 	BangEqual    // !=
@@ -47,7 +47,7 @@ var tokens = map[TokenType]string{
 	Star:      "STAR",
 
 	Bang:         "BANG",
-	Assignment:   "ASSIGNMENT",
+	Equal:        "EQUAL",
 	LessThan:     "LESS_THAN",
 	GreaterThan:  "GREATER_THAN",
 	BangEqual:    "BANG_EQUAL",

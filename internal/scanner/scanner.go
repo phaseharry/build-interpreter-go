@@ -62,6 +62,12 @@ func (s *Scanner) scanToken() {
 		s.addToken(token.SemiColon, nil)
 	case '*':
 		s.addToken(token.Star, nil)
+	case '=':
+		if s.match('=') {
+			s.addToken(token.EqualEqual, nil)
+		} else {
+			s.addToken(token.Assignment, nil)
+		}
 	case '!':
 		if s.match('=') {
 			s.addToken(token.BangEqual, nil)

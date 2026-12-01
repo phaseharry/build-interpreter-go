@@ -121,7 +121,7 @@ func (s *Scanner) scanToken() {
 		if s.isAtEnd() {
 			s.errs = append(s.errs, ScannerError{
 				line:    s.line,
-				message: "Error: Unterminated string.",
+				message: "Unterminated string.",
 			})
 			break
 		}

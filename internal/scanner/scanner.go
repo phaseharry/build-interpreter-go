@@ -92,8 +92,8 @@ func (s *Scanner) scanToken() {
 		// if the character right after / is also / then the rest of the line is a comment //
 		// and we can skip until we see a newline \n character as the comment does not need to be tokenized
 		if s.match('/') {
-			for !s.isAtEnd() && s.advance() != '\n' {
-				continue
+			for !s.isAtEnd() && s.peek() != '\n' {
+				s.advance()
 			}
 		} else {
 			s.addToken(token.Slash, nil)
@@ -112,6 +112,13 @@ func (s *Scanner) advance() byte {
 	char := s.source[s.current]
 	s.current += 1
 	return char
+}
+
+func (s *Scanner) peek() byte {
+	if s.isAtEnd() {
+		return '0'
+	}
+	return s.source[s.current]
 }
 
 func (s *Scanner) addToken(tokenType token.TokenType, literal any) {

@@ -98,6 +98,10 @@ func (s *Scanner) scanToken() {
 		} else {
 			s.addToken(token.Slash, nil)
 		}
+	// whitespace characters that gets skipped and not tokenized
+	case ' ':
+	case '\t':
+	case '\r':
 	default:
 		s.errs = append(s.errs, ScannerError{
 			line:    s.line,

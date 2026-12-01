@@ -1,6 +1,10 @@
 package token
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+	"strconv"
+)
 
 type Token struct {
 	tokenType TokenType
@@ -24,8 +28,16 @@ func (t *Token) ToString() string {
 	literal := "null"
 	if t.literal != nil {
 		literal = fmt.Sprint(t.literal)
+	} else if t.tokenType == Number {
+		float := t.literal.(float64)
+		// Whole numbers get exactly one decimal place: 64 -> "64.0".
+		// Numbers with a fractional part keep all their digits: 1234.1234 -> "1234.1234"
+		if float == math.Trunc(float) {
+			literal = strconv.FormatFloat(float, 'f', 1, 64)
+		} else {
+			literal = strconv.FormatFloat(float, 'f', -1, 64)
+		}
 	}
 
 	return fmt.Sprintf("%s %s %s", tokenType, t.lexeme, literal)
-
 }

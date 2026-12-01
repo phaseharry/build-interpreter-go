@@ -2,6 +2,7 @@ package scanner
 
 import (
 	"fmt"
+	"strconv"
 
 	"github.com/codecrafters-io/interpreter-starter-go/internal/token"
 )
@@ -40,29 +41,29 @@ func (s *Scanner) Scan() ([]token.Token, []ScannerError) {
 
 func (s *Scanner) scanToken() {
 	char := s.advance()
-	switch char {
+	switch {
 	// go has breaks on default so no need to add to cases
-	case '(':
+	case char == '(':
 		s.addToken(token.LeftParen, nil)
-	case ')':
+	case char == ')':
 		s.addToken(token.RightParen, nil)
-	case '{':
+	case char == '{':
 		s.addToken(token.LeftBrace, nil)
-	case '}':
+	case char == '}':
 		s.addToken(token.RightBrance, nil)
-	case ',':
+	case char == ',':
 		s.addToken(token.Comma, nil)
-	case '.':
+	case char == '.':
 		s.addToken(token.Dot, nil)
-	case '-':
+	case char == '-':
 		s.addToken(token.Minus, nil)
-	case '+':
+	case char == '+':
 		s.addToken(token.Plus, nil)
-	case ';':
+	case char == ';':
 		s.addToken(token.SemiColon, nil)
-	case '*':
+	case char == '*':
 		s.addToken(token.Star, nil)
-	case '=':
+	case char == '=':
 		// checks if next character is = so it is ==
 		// otherwise it's the = (assignment operator), same for the below
 		if s.match('=') {
@@ -70,25 +71,25 @@ func (s *Scanner) scanToken() {
 		} else {
 			s.addToken(token.Equal, nil)
 		}
-	case '!':
+	case char == '!':
 		if s.match('=') {
 			s.addToken(token.BangEqual, nil)
 		} else {
 			s.addToken(token.Bang, nil)
 		}
-	case '<':
+	case char == '<':
 		if s.match('=') {
 			s.addToken(token.LessEqual, nil)
 		} else {
 			s.addToken(token.LessThan, nil)
 		}
-	case '>':
+	case char == '>':
 		if s.match('=') {
 			s.addToken(token.GreaterEqual, nil)
 		} else {
 			s.addToken(token.GreaterThan, nil)
 		}
-	case '/':
+	case char == '/':
 		// if the character right after / is also / then the rest of the line is a comment //
 		// and we can skip until we see a newline \n character as the comment does not need to be tokenized
 		if s.match('/') {
@@ -99,46 +100,25 @@ func (s *Scanner) scanToken() {
 			s.addToken(token.Slash, nil)
 		}
 	// whitespace characters that gets skipped and not tokenized
-	case ' ':
-	case '\t':
-	case '\r':
+	case char == ' ':
+	case char == '\t':
+	case char == '\r':
 		break
 	// newline gets handled differently as we need to increment the line number properly so tokens can be accurately linked to the line they are defined in
-	case '\n':
+	case char == '\n':
 		s.line += 1
 		// string handling. if we encounter an opening quote ", we keep traversing the source until we see a closing quote. then we use the start -> current to get the string lexeme.
 		// "{string}" (quotes included is the lexeme), while the literal would be just {string}
-	case '"':
-		for !s.isAtEnd() && s.peek() != '"' {
-			// support multiple line strings so if we encounter a \n between the opening
-			// and closing quotes, increment line number
-			if s.peek() == '\n' {
-				s.line++
-			}
-			s.advance()
-		}
-		// if we made it to the end of the file before we encountered a closing quote then we know that the string was not terminated properly
-		if s.isAtEnd() {
-			s.errs = append(s.errs, ScannerError{
-				line:    s.line,
-				message: "Unterminated string.",
-			})
-			break
-		}
-
-		// peek() only keeps the current directly on the closing quote. advance one more time so the pointer points to the next character.
-		// this will ensure the .addToken method will get the correct slice on the lexeme value (quotes included)
-		s.advance()
-		// trimming the surrounding quotes to get the actual literal
-		// "{text}" -> {text} [start + 1, current - 1]
-		s.addToken(token.String, s.source[s.start+1:s.current-1])
+	case char == '"':
+		s.string()
+	case s.isDigit(char):
+		s.number()
 	default:
 		s.errs = append(s.errs, ScannerError{
 			line:    s.line,
 			message: fmt.Sprintf("Unexpected character: %c", char),
 		})
 	}
-
 }
 
 // returns the character at the current pointer and advance to the current pointer to the next
@@ -153,6 +133,72 @@ func (s *Scanner) peek() byte {
 		return '0'
 	}
 	return s.source[s.current]
+}
+
+func (s *Scanner) isDigit(char byte) bool {
+	return char >= '0' && char <= '9'
+}
+
+func (s *Scanner) number() {
+	for !s.isAtEnd() && s.isDigit(s.peek()) {
+		s.advance()
+	}
+
+	// either we're at the end of the source string or we did not encounter a . indicating
+	// there's decimal values so continue the source iteration for the rest so we convert
+	// what we've traversed so far for the number value
+	if s.isAtEnd() || s.source[s.current] != '.' {
+		s.addNumberToken()
+		return
+	}
+
+	// there is a period seperating the whole numbers versus decimals so continue the iteration to get the rest.
+	// advance pass the '.'
+	s.advance()
+	for !s.isAtEnd() && s.isDigit(s.peek()) {
+		s.advance()
+	}
+	s.addNumberToken()
+}
+
+func (s *Scanner) addNumberToken() {
+	literal, err := strconv.ParseFloat(s.source[s.start:s.current], 64)
+	if err != nil {
+		s.errs = append(s.errs, ScannerError{
+			line:    s.line,
+			message: fmt.Sprintf("Unable to parse number to a float64, %s", err.Error()),
+		})
+		return
+	}
+	s.addToken(token.Number, literal)
+}
+
+// string handling. if we encounter an opening quote ", we keep traversing the source until we see a closing quote. then we use the start -> current to get the string lexeme.
+// "{string}" (quotes included is the lexeme), while the literal would be just {string}
+func (s *Scanner) string() {
+	for !s.isAtEnd() && s.peek() != '"' {
+		// support multiple line strings so if we encounter a \n between the opening
+		// and closing quotes, increment line number
+		if s.peek() == '\n' {
+			s.line++
+		}
+		s.advance()
+	}
+	// if we made it to the end of the file before we encountered a closing quote then we know that the string was not terminated properly
+	if s.isAtEnd() {
+		s.errs = append(s.errs, ScannerError{
+			line:    s.line,
+			message: "Unterminated string.",
+		})
+		return
+	}
+
+	// peek() only keeps the current directly on the closing quote. advance one more time so the pointer points to the next character.
+	// this will ensure the .addToken method will get the correct slice on the lexeme value (quotes included)
+	s.advance()
+	// trimming the surrounding quotes to get the actual literal
+	// "{text}" -> {text} [start + 1, current - 1]
+	s.addToken(token.String, s.source[s.start+1:s.current-1])
 }
 
 func (s *Scanner) addToken(tokenType token.TokenType, literal any) {

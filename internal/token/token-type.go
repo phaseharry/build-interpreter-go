@@ -31,6 +31,7 @@ const (
 	GreaterEqual // >=
 
 	String // "{text}"
+	Number // 24.245, 24.0
 )
 
 var tokens = map[TokenType]string{
@@ -55,4 +56,5 @@ var tokens = map[TokenType]string{
 	GreaterEqual: "GREATER_EQUAL",
 	Slash:        "SLASH",
 	String:       "STRING",
+	Number:       "NUMBER",
 }

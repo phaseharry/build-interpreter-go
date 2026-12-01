@@ -1,0 +1,11 @@
+[
+  {
+    "label": "tokenize empty.lox",
+    "adapter": "Delve",
+    "request": "launch",
+    "mode": "debug",
+    "program": "./app",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "args": ["tokenize", "tests/empty.lox"]
+  }
+]

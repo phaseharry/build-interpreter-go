@@ -48,8 +48,8 @@ var tokens = map[TokenType]string{
 
 	Bang:         "BANG",
 	Equal:        "EQUAL",
-	LessThan:     "LESS_THAN",
-	GreaterThan:  "GREATER_THAN",
+	LessThan:     "LESS",
+	GreaterThan:  "GREATER",
 	BangEqual:    "BANG_EQUAL",
 	EqualEqual:   "EQUAL_EQUAL",
 	LessEqual:    "LESS_EQUAL",

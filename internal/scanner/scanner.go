@@ -62,6 +62,24 @@ func (s *Scanner) scanToken() {
 		s.addToken(token.SemiColon, nil)
 	case '*':
 		s.addToken(token.Star, nil)
+	case '!':
+		if s.match('=') {
+			s.addToken(token.BangEqual, nil)
+		} else {
+			s.addToken(token.Bang, nil)
+		}
+	case '<':
+		if s.match('=') {
+			s.addToken(token.LessEqual, nil)
+		} else {
+			s.addToken(token.LessThan, nil)
+		}
+	case '>':
+		if s.match('=') {
+			s.addToken(token.GreaterThan, nil)
+		} else {
+			s.addToken(token.GreaterEqual, nil)
+		}
 	default:
 		s.errs = append(s.errs, ScannerError{
 			line:    s.line,
@@ -83,6 +101,20 @@ func (s *Scanner) addToken(tokenType token.TokenType, literal any) {
 	// eg. "+" is ADD in Lox as Lox will be using ADD keyword to determine additional logc
 	rawText := s.source[s.start:s.current]
 	s.tokens = append(s.tokens, *token.NewToken(tokenType, rawText, literal, s.line))
+}
+
+// used for scanning ahead for multi character lexemes.
+// checks if the current character matches the expected character.
+// if so, increment the current pointer and return true so the .scanToken
+// method can use the boolean value to determine if a lexeme sequence is a particular token or not
+// eg. = followed by = is the equal token ==
+// but = followed by something else could just mean it's the assignment operator
+func (s *Scanner) match(expected byte) bool {
+	if s.isAtEnd() || s.source[s.current] != expected {
+		return false
+	}
+	s.current++
+	return true
 }
 
 func (s *Scanner) isAtEnd() bool {

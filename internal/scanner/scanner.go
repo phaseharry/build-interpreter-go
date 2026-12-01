@@ -88,6 +88,16 @@ func (s *Scanner) scanToken() {
 		} else {
 			s.addToken(token.GreaterThan, nil)
 		}
+	case '/':
+		// if the character right after / is also / then the rest of the line is a comment //
+		// and we can skip until we see a newline \n character as the comment does not need to be tokenized
+		if s.match('/') {
+			for !s.isAtEnd() && s.advance() != '\n' {
+				continue
+			}
+		} else {
+			s.addToken(token.Slash, nil)
+		}
 	default:
 		s.errs = append(s.errs, ScannerError{
 			line:    s.line,

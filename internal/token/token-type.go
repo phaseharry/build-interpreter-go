@@ -24,6 +24,7 @@ const (
 	Equal        // =
 	LessThan     // <
 	GreaterThan  // >
+	Slash        // /
 	BangEqual    // !=
 	EqualEqual   // ==
 	LessEqual    // <=
@@ -54,4 +55,5 @@ var tokens = map[TokenType]string{
 	EqualEqual:   "EQUAL_EQUAL",
 	LessEqual:    "LESS_EQUAL",
 	GreaterEqual: "GREATER_EQUAL",
+	Slash:        "SLASH",
 }

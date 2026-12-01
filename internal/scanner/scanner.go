@@ -102,6 +102,10 @@ func (s *Scanner) scanToken() {
 	case ' ':
 	case '\t':
 	case '\r':
+		break
+	// newline gets handled differently as we need to increment the line number properly so tokens can be accurately linked to the line they are defined in
+	case '\n':
+		s.line += 1
 	default:
 		s.errs = append(s.errs, ScannerError{
 			line:    s.line,

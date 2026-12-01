@@ -29,24 +29,22 @@ const (
 	EqualEqual   // ==
 	LessEqual    // <=
 	GreaterEqual // >=
+
+	String // "{text}"
 )
 
 var tokens = map[TokenType]string{
-	EOF: "EOF",
-
-	LeftParen:  "LEFT_PAREN",
-	RightParen: "RIGHT_PAREN",
-
-	LeftBrace:   "LEFT_BRACE",
-	RightBrance: "RIGHT_BRACE",
-
-	Comma:     "COMMA",
-	Dot:       "DOT",
-	Minus:     "MINUS",
-	Plus:      "PLUS",
-	SemiColon: "SEMICOLON",
-	Star:      "STAR",
-
+	EOF:          "EOF",
+	LeftParen:    "LEFT_PAREN",
+	RightParen:   "RIGHT_PAREN",
+	LeftBrace:    "LEFT_BRACE",
+	RightBrance:  "RIGHT_BRACE",
+	Comma:        "COMMA",
+	Dot:          "DOT",
+	Minus:        "MINUS",
+	Plus:         "PLUS",
+	SemiColon:    "SEMICOLON",
+	Star:         "STAR",
 	Bang:         "BANG",
 	Equal:        "EQUAL",
 	LessThan:     "LESS",
@@ -56,4 +54,5 @@ var tokens = map[TokenType]string{
 	LessEqual:    "LESS_EQUAL",
 	GreaterEqual: "GREATER_EQUAL",
 	Slash:        "SLASH",
+	String:       "STRING",
 }

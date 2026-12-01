@@ -106,6 +106,32 @@ func (s *Scanner) scanToken() {
 	// newline gets handled differently as we need to increment the line number properly so tokens can be accurately linked to the line they are defined in
 	case '\n':
 		s.line += 1
+		// string handling. if we encounter an opening quote ", we keep traversing the source until we see a closing quote. then we use the start -> current to get the string lexeme.
+		// "{string}" (quotes included is the lexeme), while the literal would be just {string}
+	case '"':
+		for !s.isAtEnd() && s.peek() != '"' {
+			// support multiple line strings so if we encounter a \n between the opening
+			// and closing quotes, increment line number
+			if s.peek() == '\n' {
+				s.line++
+			}
+			s.advance()
+		}
+		// if we made it to the end of the file before we encountered a closing quote then we know that the string was not terminated properly
+		if s.isAtEnd() {
+			s.errs = append(s.errs, ScannerError{
+				line:    s.line,
+				message: "Error: Unterminated string.",
+			})
+			break
+		}
+
+		// peek() only keeps the current directly on the closing quote. advance one more time so the pointer points to the next character.
+		// this will ensure the .addToken method will get the correct slice on the lexeme value (quotes included)
+		s.advance()
+		// trimming the surrounding quotes to get the actual literal
+		// "{text}" -> {text} [start + 1, current - 1]
+		s.addToken(token.String, s.source[s.start+1:s.current-1])
 	default:
 		s.errs = append(s.errs, ScannerError{
 			line:    s.line,

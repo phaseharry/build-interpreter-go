@@ -121,47 +121,21 @@ func (s *Scanner) scanToken() {
 	}
 }
 
-// returns the character at the current pointer and advance to the current pointer to the next
-func (s *Scanner) advance() byte {
-	char := s.source[s.current]
-	s.current += 1
-	return char
-}
-
-func (s *Scanner) peek() byte {
-	if s.isAtEnd() {
-		return '0'
-	}
-	return s.source[s.current]
-}
-
-func (s *Scanner) isDigit(char byte) bool {
-	return char >= '0' && char <= '9'
-}
-
 func (s *Scanner) number() {
-	for !s.isAtEnd() && s.isDigit(s.peek()) {
+	for s.isDigit(s.peek()) {
 		s.advance()
 	}
 
-	// either we're at the end of the source string or we did not encounter a . indicating
-	// there's decimal values so continue the source iteration for the rest so we convert
-	// what we've traversed so far for the number value
-	if s.isAtEnd() || s.source[s.current] != '.' {
-		s.addNumberToken()
-		return
-	}
-
-	// there is a period seperating the whole numbers versus decimals so continue the iteration to get the rest.
-	// advance pass the '.'
-	s.advance()
-	for !s.isAtEnd() && s.isDigit(s.peek()) {
+	// look for the fraction part to see if it exists.
+	// ie. 25.45
+	// need to peak after the . to see if a digit direct follows it making it a decimal.
+	// otherwise it could be a method that's running on the number.
+	// ie. 25.24.toString() or 25.toString() // valid in Lox
+	if s.peek() == '.' && s.isDigit(s.peekNext()) {
+		// advance pass the fractional divide if the character after it is a digit
 		s.advance()
 	}
-	s.addNumberToken()
-}
 
-func (s *Scanner) addNumberToken() {
 	literal, err := strconv.ParseFloat(s.source[s.start:s.current], 64)
 	if err != nil {
 		s.errs = append(s.errs, ScannerError{
@@ -170,6 +144,7 @@ func (s *Scanner) addNumberToken() {
 		})
 		return
 	}
+
 	s.addToken(token.Number, literal)
 }
 
@@ -199,6 +174,32 @@ func (s *Scanner) string() {
 	// trimming the surrounding quotes to get the actual literal
 	// "{text}" -> {text} [start + 1, current - 1]
 	s.addToken(token.String, s.source[s.start+1:s.current-1])
+}
+
+// returns the character at the current pointer and advance to the current pointer to the next
+func (s *Scanner) advance() byte {
+	char := s.source[s.current]
+	s.current += 1
+	return char
+}
+
+func (s *Scanner) peek() byte {
+	if s.isAtEnd() {
+		return '0'
+	}
+	return s.source[s.current]
+}
+
+// used to peek at the character after the current pointer.
+func (s *Scanner) peekNext() byte {
+	if s.current+1 >= len(s.source) {
+		return '0'
+	}
+	return s.source[s.current+1]
+}
+
+func (s *Scanner) isDigit(char byte) bool {
+	return char >= '0' && char <= '9'
 }
 
 func (s *Scanner) addToken(tokenType token.TokenType, literal any) {

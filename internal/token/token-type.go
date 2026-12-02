@@ -34,6 +34,24 @@ const (
 	Number // 24.245, 24.0
 
 	Identifier // _variable variable VARIABLE vAr1able
+
+	Class  // class
+	Super  // super
+	This   // this
+	Var    // var
+	If     // if
+	Else   // else
+	True   // true
+	False  // false
+	For    // for
+	While  // white
+	Fun    // fun (function)
+	Nil    // nil
+	And    // and
+	Or     // or
+	Print  // print
+	Return // return
+
 )
 
 var tokens = map[TokenType]string{
@@ -60,4 +78,20 @@ var tokens = map[TokenType]string{
 	String:       "STRING",
 	Number:       "NUMBER",
 	Identifier:   "IDENTIFIER",
+	Class:        "CLASS",
+	Super:        "SUPER",
+	This:         "THIS",
+	Var:          "VAR",
+	If:           "IF",
+	Else:         "ELSE",
+	True:         "TRUE",
+	False:        "FALSE",
+	For:          "FOR",
+	While:        "WHILE",
+	Fun:          "FUN",
+	Nil:          "NIL",
+	And:          "AND",
+	Or:           "OR",
+	Print:        "PRINT",
+	Return:       "RETURN",
 }

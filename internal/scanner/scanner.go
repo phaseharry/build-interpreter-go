@@ -188,7 +188,15 @@ func (s *Scanner) identifer() {
 	for s.isAlphaNumeric(s.peek()) {
 		s.advance()
 	}
-	s.addToken(token.Identifier, nil)
+
+	tokenType := token.Identifier
+	// check if the rawText is a keyword. if it exists, assign text to the keyword type
+	rawText := s.source[s.start:s.current]
+	if keywordTokenType, ok := token.Keywords[rawText]; ok {
+		tokenType = keywordTokenType
+	}
+
+	s.addToken(tokenType, nil)
 }
 
 // returns the character at the current pointer and advance to the current pointer to the next

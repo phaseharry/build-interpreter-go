@@ -136,6 +136,11 @@ func (s *Scanner) number() {
 	if s.peek() == '.' && s.isDigit(s.peekNext()) {
 		// advance pass the fractional divide if the character after it is a digit
 		s.advance()
+
+		// if there was a fractional and there's digits after, keep iterating until there's no more digits after
+		for s.isDigit(s.peek()) {
+			s.advance()
+		}
 	}
 
 	literal, err := strconv.ParseFloat(s.source[s.start:s.current], 64)
@@ -195,7 +200,7 @@ func (s *Scanner) advance() byte {
 
 func (s *Scanner) peek() byte {
 	if s.isAtEnd() {
-		return '0'
+		return '\x00'
 	}
 	return s.source[s.current]
 }
@@ -203,7 +208,7 @@ func (s *Scanner) peek() byte {
 // used to peek at the character after the current pointer.
 func (s *Scanner) peekNext() byte {
 	if s.current+1 >= len(s.source) {
-		return '0'
+		return '\x00'
 	}
 	return s.source[s.current+1]
 }

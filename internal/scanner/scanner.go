@@ -113,6 +113,8 @@ func (s *Scanner) scanToken() {
 		s.string()
 	case s.isDigit(char):
 		s.number()
+	case s.isAlpha(char):
+		s.identifer()
 	default:
 		s.errs = append(s.errs, ScannerError{
 			line:    s.line,
@@ -176,6 +178,14 @@ func (s *Scanner) string() {
 	s.addToken(token.String, s.source[s.start+1:s.current-1])
 }
 
+// used for scanning through an identifier. triggered only if the starting character
+func (s *Scanner) identifer() {
+	for s.isAlphaNumeric(s.peek()) {
+		s.advance()
+	}
+	s.addToken(token.Identifier, nil)
+}
+
 // returns the character at the current pointer and advance to the current pointer to the next
 func (s *Scanner) advance() byte {
 	char := s.source[s.current]
@@ -196,6 +206,18 @@ func (s *Scanner) peekNext() byte {
 		return '0'
 	}
 	return s.source[s.current+1]
+}
+
+func (s *Scanner) isAlphaNumeric(char byte) bool {
+	return s.isAlpha(char) || s.isDigit(char)
+}
+
+// used to determine if the starting character of an identifier / keyword token is valid or not
+// as a-z, A-Z, and _ are the only valid starting characters for variables
+func (s *Scanner) isAlpha(char byte) bool {
+	return (char >= 'a' && char <= 'z') ||
+		(char >= 'A' && char <= 'Z') ||
+		char == '_'
 }
 
 func (s *Scanner) isDigit(char byte) bool {

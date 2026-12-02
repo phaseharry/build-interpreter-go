@@ -32,6 +32,8 @@ const (
 
 	String // "{text}"
 	Number // 24.245, 24.0
+
+	Identifier // _variable variable VARIABLE vAr1able
 )
 
 var tokens = map[TokenType]string{
@@ -57,4 +59,5 @@ var tokens = map[TokenType]string{
 	Slash:        "SLASH",
 	String:       "STRING",
 	Number:       "NUMBER",
+	Identifier:   "IDENTIFIER",
 }
